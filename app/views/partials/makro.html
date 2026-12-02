@@ -1,0 +1,87 @@
+{% macro soal(kode) %}<span class="tanda-soal" title="Soal latihan {{ kode }}">{{ kode }}</span>{% endmacro %}
+
+{% macro paginasi(h, endpoint, params={}) %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+  <small class="text-secondary">{{ h.total }} data · halaman {{ h.hal }} dari {{ h.jumlah }}</small>
+  {% if h.jumlah > 1 %}
+  <nav aria-label="Paginasi">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item {{ 'disabled' if h.hal == 1 }}">
+        <a class="page-link" href="{{ url_for(endpoint, hal=h.hal - 1, **params) }}">‹</a></li>
+      {% for n in range(1, h.jumlah + 1) %}
+        {% if n == 1 or n == h.jumlah or (n - h.hal)|abs <= 1 %}
+        <li class="page-item {{ 'active' if n == h.hal }}">
+          <a class="page-link" href="{{ url_for(endpoint, hal=n, **params) }}">{{ n }}</a></li>
+        {% elif (n - h.hal)|abs == 2 %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+      <li class="page-item {{ 'disabled' if h.hal == h.jumlah }}">
+        <a class="page-link" href="{{ url_for(endpoint, hal=h.hal + 1, **params) }}">›</a></li>
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro isian(nama, label, data, galat, tipe='text', wajib=true, maks=none, ekstra={}) %}
+<div class="mb-3">
+  <label class="form-label" for="{{ nama }}">{{ label }}</label>
+  <input class="form-control {{ 'is-invalid' if galat.get(nama) }}" type="{{ tipe }}" id="{{ nama }}" name="{{ nama }}"
+         value="{{ data.get(nama) if data.get(nama) is not none else '' }}"
+         {% if wajib %}required{% endif %} {% if maks %}maxlength="{{ maks }}"{% endif %}
+         {{ ekstra|xmlattr }}>
+  <div class="invalid-feedback">{{ galat.get(nama) or (label ~ ' wajib diisi dengan benar.') }}</div>
+</div>
+{% endmacro %}
+
+{% macro isian_pasien(data, galat, maks_tgl) %}
+{{ isian('nama', 'Nama', data, galat, maks=50) }}
+<div class="row">
+  <div class="col-md-6">
+    {{ isian('tgl_lahir', 'Tanggal lahir', data, galat, tipe='date', ekstra={'min': '1900-01-01', 'max': maks_tgl.isoformat()}) }}
+  </div>
+  <div class="col-md-6 mb-3">
+    <label class="form-label" for="jenis_kelamin">Jenis kelamin</label>
+    <select class="form-select {{ 'is-invalid' if galat.get('jenis_kelamin') }}" id="jenis_kelamin" name="jenis_kelamin" required>
+      <option value="">Pilih…</option>
+      <option value="L" {{ 'selected' if data.get('jenis_kelamin') == 'L' }}>Laki-laki</option>
+      <option value="P" {{ 'selected' if data.get('jenis_kelamin') == 'P' }}>Perempuan</option>
+    </select>
+    <div class="invalid-feedback">{{ galat.get('jenis_kelamin') or 'Pilih jenis kelamin.' }}</div>
+  </div>
+</div>
+{{ isian('alamat', 'Alamat (opsional)', data, galat, wajib=false, maks=100) }}
+{% endmacro %}
+
+{% macro isian_kunjungan(data, galat, daftar_dokter, spesialis, maks_tgl) %}
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <label class="form-label" for="saringSpesialis">Saring spesialis</label>
+    <select class="form-select" id="saringSpesialis" data-saring="#id_dokter">
+      <option value="">Semua spesialis</option>
+      {% for s in spesialis %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-8 mb-3">
+    <label class="form-label" for="id_dokter">Dokter</label>
+    <select class="form-select {{ 'is-invalid' if galat.get('id_dokter') }}" id="id_dokter" name="id_dokter" required>
+      <option value="">Pilih dokter…</option>
+      {% for d in daftar_dokter %}
+      <option value="{{ d.id_dokter }}" data-grup="{{ d.spesialis }}" {{ 'selected' if data.get('id_dokter') == d.id_dokter }}>
+        {{ d.nama_dokter }} — {{ d.spesialis }}</option>
+      {% endfor %}
+    </select>
+    <div class="invalid-feedback">{{ galat.get('id_dokter') or 'Pilih dokter.' }}</div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    {{ isian('tgl_kunjungan', 'Tanggal kunjungan', data if data.get('tgl_kunjungan') is not none else {'tgl_kunjungan': maks_tgl}, galat, tipe='date', ekstra={'max': maks_tgl.isoformat()}) }}
+  </div>
+  <div class="col-md-5">{{ isian('diagnosa', 'Diagnosa', data, galat, maks=50) }}</div>
+  <div class="col-md-3">
+    {{ isian('biaya', 'Biaya (Rp)', data, galat, tipe='number', ekstra={'min': '0.01', 'step': '0.01', 'inputmode': 'decimal'}) }}
+  </div>
+</div>
+{% endmacro %}

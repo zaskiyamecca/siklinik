@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% block judul %}Bukti Kunjungan{% endblock %}
+{% block isi %}
+<div class="d-flex flex-wrap gap-2 mb-3 no-cetak">
+  <button type="button" class="btn btn-utama" data-cetak>Cetak Bukti</button>
+  <a class="btn btn-outline-secondary" href="{{ url_for('pasien.index', id_pasien=k.id_pasien) }}">Profil pasien</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('kunjungan.index') }}">Daftar kunjungan</a>
+</div>
+<section class="card bukti"><div class="card-body p-4">
+  <div class="text-center border-bottom pb-3 mb-3">
+    <h1 class="h4 fw-bold teks-utama mb-0">SiKlinik</h1>
+    <div>Bukti Kunjungan Pasien</div>
+    <div class="small text-secondary">Nomor kunjungan: {{ k.id_kunjungan }}</div>
+  </div>
+  <table class="table table-sm table-borderless">
+    <tbody>
+      <tr><th>Tanggal kunjungan</th><td>{{ k.tgl_kunjungan|tanggal }}</td></tr>
+      <tr><th>Pasien</th><td>{{ k.nama }} ({{ k.id_pasien }})</td></tr>
+      <tr><th>Jenis kelamin / usia</th><td>{{ 'Laki-laki' if k.jenis_kelamin == 'L' else 'Perempuan' }} / {{ usia }} tahun</td></tr>
+      <tr><th>Alamat</th><td>{{ k.alamat or '-' }}</td></tr>
+      <tr><th>Dokter</th><td>{{ k.nama_dokter }} ({{ k.spesialis }})</td></tr>
+      <tr><th>Diagnosa</th><td>{{ k.diagnosa or '-' }}</td></tr>
+      <tr class="border-top"><th class="pt-3">Biaya</th><td class="pt-3 fs-5 fw-bold">{{ k.biaya|rupiah }}</td></tr>
+    </tbody>
+  </table>
+  <div class="text-end mt-5 small">Petugas,<div class="ttd"></div>( {{ session.nama }} )</div>
+</div></section>
+{% endblock %}

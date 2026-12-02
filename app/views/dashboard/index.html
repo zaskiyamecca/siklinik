@@ -1,0 +1,111 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import soal %}
+{% block judul %}Dashboard{% endblock %}
+{% block isi %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">Dashboard Klinik</h1>
+    {% if acuan %}<small class="text-secondary">Data per tanggal acuan: {{ acuan|tanggal }} (mode demo)</small>{% endif %}
+  </div>
+  <form method="get">
+    <label class="visually-hidden" for="bulan">Pilih bulan</label>
+    <select class="form-select" id="bulan" name="bulan" data-kirim-otomatis>
+      {% for p in pilihan %}
+      <option value="{{ p|kode_periode }}" {{ 'selected' if p == periode }}>{{ p|nama_periode }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button class="btn btn-utama btn-sm mt-1">Terapkan</button></noscript>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  {% for label, nilai, warna, petunjuk in [
+      ('Pasien Terdaftar', total_pasien, 'utama', ''),
+      ('Dokter', total_dokter, 'utama', ''),
+      ('Kunjungan ' ~ periode|nama_periode, total_bulan.jumlah_kunjungan, 'biru', ''),
+      ('Pendapatan ' ~ periode|nama_periode, total_bulan.total_pendapatan|rupiah_ringkas, 'hijau', total_bulan.total_pendapatan|rupiah)] %}
+  <div class="col-6 col-xl-3">
+    <div class="ringkasan ringkasan-{{ warna }}" {% if petunjuk %}title="{{ petunjuk }}"{% endif %}>
+      <div class="label">{{ label }}</div>
+      <div class="nilai">{{ nilai }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <section class="card h-100"><div class="card-body">
+      <h2 class="judul-kartu">Kinerja Dokter — {{ periode|nama_periode }} {{ soal('4c') }}</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" data-paginasi="10">
+          <thead><tr><th>Dokter</th><th class="text-end">Kunjungan</th><th class="text-end">Pendapatan</th></tr></thead>
+          <tbody>
+            {% for b in kinerja %}
+            <tr><td>{{ b.nama_dokter }}</td><td class="text-end angka">{{ b.jumlah_kunjungan }}</td>
+                <td class="text-end angka">{{ b.total_pendapatan|rupiah }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-secondary py-4">Belum ada kunjungan pada bulan ini.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div></section>
+  </div>
+
+  <div class="col-xl-5">
+    <section class="card h-100"><div class="card-body">
+      <h2 class="judul-kartu">Komposisi Pasien {{ soal('4f') }}</h2>
+      {% set total = laki + perempuan %}
+      {% if total %}
+      {% set persen_l = (laki / total * 100)|round(1) %}
+      <div class="komposisi my-3" role="img" aria-label="Laki-laki {{ laki }} pasien, perempuan {{ perempuan }} pasien">
+        {% if laki %}<div class="bagian-l" style="flex: {{ laki }}" title="Laki-laki: {{ laki }} pasien">L: {{ laki }}</div>{% endif %}
+        {% if perempuan %}<div class="bagian-p" style="flex: {{ perempuan }}" title="Perempuan: {{ perempuan }} pasien">P: {{ perempuan }}</div>{% endif %}
+      </div>
+      <div class="d-flex gap-4 small">
+        <span><i class="kunci bagian-l"></i>Laki-laki {{ persen_l|string|replace('.0', '')|replace('.', ',') }}%</span>
+        <span><i class="kunci bagian-p"></i>Perempuan {{ (100 - persen_l)|round(1)|string|replace('.0', '')|replace('.', ',') }}%</span>
+      </div>
+      {% else %}<p class="text-secondary">Belum ada pasien.</p>{% endif %}
+    </div></section>
+  </div>
+
+  <div class="col-xl-7">
+    <section class="card h-100"><div class="card-body">
+      <h2 class="judul-kartu">5 Diagnosa Terbanyak {{ soal('4g') }}</h2>
+      <small class="text-secondary">Seluruh periode</small>
+      {% if diagnosa %}
+      <div class="kotak-grafik"><canvas id="grafikDiagnosa" aria-label="Grafik batang 5 diagnosa terbanyak" role="img"></canvas></div>
+      <details class="mt-2">
+        <summary class="small">Lihat sebagai tabel</summary>
+        <table class="table table-sm mt-2 mb-0">
+          <thead><tr><th>Diagnosa</th><th class="text-end">Jumlah</th></tr></thead>
+          <tbody>{% for d in diagnosa %}<tr><td>{{ d.diagnosa }}</td><td class="text-end angka">{{ d.jumlah }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+      {% else %}<p class="text-secondary mt-3">Belum ada diagnosa.</p>{% endif %}
+    </div></section>
+  </div>
+
+  <div class="col-xl-5">
+    <section class="card h-100 kartu-peringatan"><div class="card-body">
+      <h2 class="judul-kartu">Dokter Belum Menangani Pasien {{ soal('4i') }}</h2>
+      {% for d in belum %}
+      <div class="mb-3">
+        <div class="fw-semibold">{{ d.nama_dokter }}</div>
+        <div class="small text-secondary">Spesialis: {{ d.spesialis }}</div>
+        <span class="badge lencana-jingga">0 kunjungan</span>
+      </div>
+      {% else %}
+      <p class="text-secondary mb-0">Semua dokter sudah pernah menangani pasien.</p>
+      {% endfor %}
+    </div></section>
+  </div>
+</div>
+{% endblock %}
+{% block skrip %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grafik.js') }}"></script>
+<script>grafikBatang('grafikDiagnosa', {{ grafik|tojson }}, 'kunjungan');</script>
+{% endblock %}

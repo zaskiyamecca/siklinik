@@ -1,0 +1,101 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import soal, paginasi %}
+{% block judul %}Data Pasien{% endblock %}
+{% block isi %}
+<h1 class="h4 mb-3">Data Pasien</h1>
+{% set saring = {'cari': cari, 'filter': filter_} %}
+<div class="row g-3">
+  <div class="col-xl-5">
+    <section class="card"><div class="card-body">
+      <form method="get" action="{{ url_for('pasien.index') }}" class="row g-2 mb-2" role="search">
+        <div class="col-sm-6">
+          <input class="form-control" name="cari" value="{{ cari }}" placeholder="Cari ID atau nama…" aria-label="Cari pasien">
+        </div>
+        <div class="col-8 col-sm-4">
+          <select class="form-select" name="filter" aria-label="Filter usia" data-kirim-otomatis>
+            <option value="semua">Semua</option>
+            <option value="lansia" {{ 'selected' if filter_ == 'lansia' }}>Lansia (&gt; 60)</option>
+          </select>
+        </div>
+        <div class="col-4 col-sm-2 d-grid"><button class="btn btn-outline-secondary">Cari</button></div>
+      </form>
+      <div class="d-flex justify-content-end">{{ soal('4d') }}</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead><tr><th>ID</th><th>Nama</th><th class="text-end">Usia</th><th></th></tr></thead>
+          <tbody>
+            {% for p in daftar %}
+            <tr class="{{ 'baris-terpilih' if terpilih and p.id_pasien == terpilih.id_pasien }}">
+              <td class="angka">{{ p.id_pasien }}</td>
+              <td><a class="tautan-baris" href="{{ url_for('pasien.index', id_pasien=p.id_pasien, hal=halaman.hal, **saring) }}">{{ p.nama }}</a></td>
+              <td class="text-end angka">{{ p.usia }}</td>
+              <td>{% if p.usia > 60 %}<span class="teks-lansia">lansia</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-secondary py-4">Pasien tidak ditemukan.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ paginasi(halaman, 'pasien.index', saring) }}
+      <a class="btn btn-utama btn-sm mt-3" href="{{ url_for('pasien.tambah') }}">+ Pasien Baru</a>
+    </div></section>
+  </div>
+
+  <div class="col-xl-7">
+    <section class="card"><div class="card-body">
+      {% if terpilih %}
+      <div class="d-flex gap-3 align-items-start">
+        <div class="avatar" aria-hidden="true">{{ terpilih.nama|inisial }}</div>
+        <div class="flex-grow-1">
+          <h2 class="h4 mb-1">{{ terpilih.nama }}</h2>
+          <div class="small text-secondary">
+            {{ terpilih.id_pasien }} · {{ 'Laki-laki' if terpilih.jenis_kelamin == 'L' else 'Perempuan' }} ·
+            {{ terpilih.tgl_lahir|tanggal_angka }} ({{ terpilih.usia }} tahun) · {{ terpilih.alamat or 'Alamat belum diisi' }}
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+            <span class="badge lencana-utama">{{ ringkasan.jumlah_kunjungan }} kunjungan ({{ tahun }})</span>
+            <span class="badge lencana-hijau">Total {{ ringkasan.total_biaya|rupiah }}</span>
+            {% if ringkasan.jumlah_kunjungan > 3 %}<span class="badge lencana-jingga">Pasien rutin</span>{% endif %}
+            {{ soal('4j') }}
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('pasien.ubah', id_pasien=terpilih.id_pasien) }}">Ubah</a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus"
+                    data-url="{{ url_for('pasien.hapus', id_pasien=terpilih.id_pasien) }}" data-nama="pasien {{ terpilih.nama }}">Hapus</button>
+          </div>
+        </div>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        <h3 class="judul-kartu mb-0">Riwayat Kunjungan (terbaru di atas) {{ soal('4b') }}</h3>
+        <a class="btn btn-utama btn-sm text-nowrap" href="{{ url_for('kunjungan.registrasi', pasien=terpilih.id_pasien) }}">+ Kunjungan Baru</a>
+      </div>
+      {% if riwayat %}
+      <ol class="linimasa" data-paginasi="10">
+        {% for r in riwayat %}
+        <li>
+          <div class="kotak">
+            <div class="d-flex flex-wrap justify-content-between gap-1">
+              <strong>{{ r.tgl_kunjungan|tanggal }}</strong>
+              <span class="teks-utama fw-semibold">{{ r.nama_dokter }}</span>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between gap-1 small mt-1">
+              <span>Diagnosa: {{ r.diagnosa or '-' }}</span><span class="angka">{{ r.biaya|rupiah }}</span>
+            </div>
+            <div class="small mt-1">
+              <a href="{{ url_for('kunjungan.bukti', id_kunjungan=r.id_kunjungan) }}">Bukti</a> ·
+              <a href="{{ url_for('kunjungan.ubah', id_kunjungan=r.id_kunjungan) }}">Koreksi</a>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="text-secondary">Pasien ini belum memiliki riwayat kunjungan.</p>{% endif %}
+      {% else %}
+      <p class="text-secondary text-center py-5 mb-0">Tidak ada pasien yang dipilih.</p>
+      {% endif %}
+    </div></section>
+  </div>
+</div>
+{% endblock %}

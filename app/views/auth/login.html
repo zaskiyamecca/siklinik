@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · SiKlinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="latar-login d-flex align-items-center justify-content-center p-3">
+  <main class="kartu-login">
+    {% include 'partials/notifikasi.html' %}
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h3 fw-bold teks-utama mb-1">SiKlinik</h1>
+        <p class="text-secondary mb-4">Pendaftaran, rekam kunjungan, dan laporan klinik</p>
+        <form method="post" class="needs-validation" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-control" id="username" name="username" value="{{ username }}" required maxlength="50" autofocus autocomplete="username">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="password">Kata sandi</label>
+            <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password">
+          </div>
+          <button class="btn btn-utama w-100">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

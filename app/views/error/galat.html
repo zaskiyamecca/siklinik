@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ judul }} · SiKlinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="latar-login d-flex align-items-center justify-content-center p-3">
+  <main class="card shadow-sm kartu-login">
+    <div class="card-body p-4 text-center">
+      <p class="display-5 fw-bold teks-utama mb-1">{{ kode }}</p>
+      <h1 class="h4">{{ judul }}</h1>
+      <p class="text-secondary">{{ pesan }}</p>
+      <a class="btn btn-utama" href="{{ url_for('dashboard.index') }}">Kembali ke Dashboard</a>
+    </div>
+  </main>
+</body>
+</html>

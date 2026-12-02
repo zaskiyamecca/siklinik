@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import soal %}
+{% block judul %}Laporan{% endblock %}
+{% block isi %}
+<h1 class="h4 mb-3">Laporan Klinik</h1>
+<section class="card mb-3"><div class="card-body">
+  <h2 class="judul-kartu">Rata-rata Biaya per Spesialis {{ soal('4h') }}</h2>
+  <form method="get" class="row g-2 mb-3" role="search">
+    <input type="hidden" name="tahun" value="{{ tahun }}">
+    <input type="hidden" name="pasien" value="{{ cari_pasien }}">
+    <div class="col-md-4">
+      <select class="form-select" name="bulan" aria-label="Periode laporan" data-kirim-otomatis>
+        <option value="">Semua periode</option>
+        {% for p in pilihan %}<option value="{{ p|kode_periode }}" {{ 'selected' if p == periode }}>{{ p|nama_periode }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4"><input class="form-control" name="cari" value="{{ cari }}" placeholder="Cari spesialis…" aria-label="Cari spesialis"></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Terapkan</button></div>
+  </form>
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <table class="table table-sm align-middle mb-0" data-paginasi="10">
+        <thead><tr><th>Spesialis</th><th class="text-end">Rata-rata Biaya</th></tr></thead>
+        <tbody>
+          {% for b in biaya %}<tr><td>{{ b.spesialis }}</td><td class="text-end angka">{{ b.rata_biaya|rupiah }}</td></tr>
+          {% else %}<tr><td colspan="2" class="text-secondary text-center py-3">Tidak ada data.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-lg-7">
+      {% if biaya %}<div class="kotak-grafik"><canvas id="grafikBiaya" role="img" aria-label="Grafik rata-rata biaya per spesialis"></canvas></div>{% endif %}
+    </div>
+  </div>
+</div></section>
+
+<section class="card"><div class="card-body">
+  <h2 class="judul-kartu">Pasien Rutin (lebih dari 3 kunjungan dalam setahun) {{ soal('4j') }}</h2>
+  <form method="get" class="row g-2 mb-3" role="search">
+    <input type="hidden" name="bulan" value="{{ periode|kode_periode if periode else '' }}">
+    <input type="hidden" name="cari" value="{{ cari }}">
+    <div class="col-md-3">
+      <select class="form-select" name="tahun" aria-label="Tahun" data-kirim-otomatis>
+        {% for t in daftar_tahun %}<option value="{{ t }}" {{ 'selected' if t == tahun }}>{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5"><input class="form-control" name="pasien" value="{{ cari_pasien }}" placeholder="Cari nama pasien…" aria-label="Cari nama pasien"></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Terapkan</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" data-paginasi="10">
+      <thead><tr><th>Nama</th><th class="text-end">Jumlah Kunjungan</th><th class="text-end">Total Biaya</th></tr></thead>
+      <tbody>
+        {% for p in rutin %}
+        <tr><td><a href="{{ url_for('pasien.index', id_pasien=p.id_pasien) }}">{{ p.nama }}</a></td>
+            <td class="text-end angka">{{ p.jumlah_kunjungan }}</td><td class="text-end angka">{{ p.total_biaya|rupiah }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-secondary text-center py-3">Tidak ada pasien rutin pada tahun {{ tahun }}.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></section>
+{% endblock %}
+{% block skrip %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grafik.js') }}"></script>
+<script>grafikBatang('grafikBiaya', {{ grafik|tojson }}, 'rupiah');</script>
+{% endblock %}

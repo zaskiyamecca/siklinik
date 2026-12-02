@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import isian_pasien %}
+{% block judul %}{{ 'Ubah' if id_pasien else 'Tambah' }} Pasien{% endblock %}
+{% block isi %}
+<h1 class="h4 mb-3">{{ 'Ubah Pasien ' ~ id_pasien if id_pasien else 'Pasien Baru' }}</h1>
+<section class="card lebar-form"><div class="card-body">
+  <form method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if not id_pasien %}<p class="small text-secondary">ID pasien dibuat otomatis.</p>{% endif %}
+    {{ isian_pasien(data, galat, maks) }}
+    <button class="btn btn-utama">Simpan</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('pasien.index', id_pasien=id_pasien) }}">Batal</a>
+  </form>
+</div></section>
+{% endblock %}

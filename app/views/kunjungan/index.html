@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import paginasi %}
+{% block judul %}Kunjungan{% endblock %}
+{% block isi %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Data Kunjungan</h1>
+  <a class="btn btn-utama btn-sm" href="{{ url_for('kunjungan.registrasi') }}">+ Registrasi Kunjungan</a>
+</div>
+<section class="card"><div class="card-body">
+  <form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-6"><input class="form-control" name="cari" value="{{ cari }}" placeholder="Cari pasien, dokter, atau diagnosa…" aria-label="Cari kunjungan"></div>
+    <div class="col-md-3">
+      <select class="form-select" name="bulan" aria-label="Filter bulan" data-kirim-otomatis>
+        <option value="">Semua bulan</option>
+        {% for p in pilihan %}<option value="{{ p|kode_periode }}" {{ 'selected' if p == periode }}>{{ p|nama_periode }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Terapkan</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>No</th><th>Tanggal</th><th>Pasien</th><th>Dokter</th><th>Diagnosa</th><th class="text-end">Biaya</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for k in daftar %}
+        <tr>
+          <td class="angka">{{ k.id_kunjungan }}</td>
+          <td class="text-nowrap">{{ k.tgl_kunjungan|tanggal }}</td>
+          <td><a href="{{ url_for('pasien.index', id_pasien=k.id_pasien) }}">{{ k.nama }}</a></td>
+          <td>{{ k.nama_dokter }}</td>
+          <td>{{ k.diagnosa or '-' }}</td>
+          <td class="text-end angka">{{ k.biaya|rupiah }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('kunjungan.bukti', id_kunjungan=k.id_kunjungan) }}">Bukti</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('kunjungan.ubah', id_kunjungan=k.id_kunjungan) }}">Koreksi</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">Kunjungan tidak ditemukan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginasi(halaman, 'kunjungan.index', {'cari': cari, 'bulan': periode|kode_periode if periode else ''}) }}
+</div></section>
+{% endblock %}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}SiKlinik{% endblock %} · SiKlinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <nav class="navbar navbar-dark bar-atas sticky-top px-3 no-cetak">
+    <div class="d-flex align-items-center gap-2">
+      <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas"
+              data-bs-target="#menu" aria-label="Buka menu"><span class="navbar-toggler-icon"></span></button>
+      <a class="navbar-brand fw-bold mb-0" href="{{ url_for('dashboard.index') }}">SiKlinik</a>
+    </div>
+    <div class="d-flex align-items-center gap-3 text-white small">
+      <span>{{ session.nama }}
+        <span class="d-none d-sm-inline opacity-75">({{ 'Kepala Klinik' if session.peran == 'kepala' else 'Petugas' }})</span></span>
+      <form method="post" action="{{ url_for('auth.keluar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-light">Keluar</button>
+      </form>
+    </div>
+  </nav>
+
+  <div class="kerangka d-lg-flex">
+    <aside class="offcanvas-lg offcanvas-start samping no-cetak" id="menu" tabindex="-1">
+      <div class="offcanvas-header">
+        <strong>Menu</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="Tutup"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <ul class="nav flex-column w-100 py-3">
+          {% for tujuan, label in [('dashboard', 'Dashboard'), ('pasien', 'Pasien'), ('dokter', 'Dokter'), ('kunjungan', 'Kunjungan'), ('laporan', 'Laporan')] %}
+          <li class="nav-item">
+            <a class="nav-link {{ 'aktif' if request.blueprint == tujuan }}"
+               {% if request.blueprint == tujuan %}aria-current="page"{% endif %}
+               href="{{ url_for(tujuan ~ '.index') }}">{{ label }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+    <main class="isi flex-grow-1 p-3 p-lg-4">
+      {% include 'partials/notifikasi.html' %}
+      {% block isi %}{% endblock %}
+    </main>
+  </div>
+
+  <div class="modal fade" id="modalHapus" tabindex="-1" aria-labelledby="judulHapus" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="post" class="modal-content">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="judulHapus">Konfirmasi Hapus</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">Hapus <strong data-nama></strong>? Tindakan ini tidak dapat dibatalkan.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button class="btn btn-danger">Ya, hapus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block skrip %}{% endblock %}
+</body>
+</html>

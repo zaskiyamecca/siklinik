@@ -1,0 +1,34 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import isian, isian_kunjungan %}
+{% block judul %}Koreksi Kunjungan{% endblock %}
+{% block isi %}
+<h1 class="h4 mb-1">Koreksi Kunjungan #{{ lama.id_kunjungan }}</h1>
+<p class="text-secondary">Pasien: {{ lama.nama }} ({{ lama.id_pasien }}). Data kunjungan tidak dapat dihapus; setiap koreksi dicatat waktunya.</p>
+<div class="lebar-form-besar">
+  <section class="card mb-3"><div class="card-body">
+    <form method="post" class="needs-validation" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ isian_kunjungan(data, galat, daftar_dokter, spesialis, maks) }}
+      {{ isian('alasan', 'Alasan koreksi', data, galat, maks=200) }}
+      <button class="btn btn-utama">Simpan Koreksi</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('kunjungan.index') }}">Batal</a>
+    </form>
+  </div></section>
+  <section class="card"><div class="card-body">
+    <h2 class="judul-kartu">Riwayat koreksi</h2>
+    {% if log %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0" data-paginasi="10">
+        <thead><tr><th>Waktu</th><th>Oleh</th><th>Alasan</th><th>Perubahan</th></tr></thead>
+        <tbody>
+          {% for l in log %}
+          <tr><td class="text-nowrap">{{ l.waktu|tanggal_angka }} {{ l.waktu.strftime('%H:%M') }}</td>
+              <td>{{ l.username }}</td><td>{{ l.alasan }}</td><td>{{ l.perubahan }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-secondary mb-0">Belum pernah dikoreksi.</p>{% endif %}
+  </div></section>
+</div>
+{% endblock %}

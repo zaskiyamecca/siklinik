@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import soal, paginasi %}
+{% block judul %}Data Dokter{% endblock %}
+{% block isi %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Data Dokter</h1>
+  <a class="btn btn-utama btn-sm" href="{{ url_for('dokter.tambah') }}">+ Tambah Dokter</a>
+</div>
+<section class="card mb-3"><div class="card-body">
+  <form method="get" class="row g-2 mb-2" role="search">
+    <div class="col-md-5"><input class="form-control" name="cari" value="{{ cari }}" placeholder="Cari ID atau nama dokter…" aria-label="Cari dokter"></div>
+    <div class="col-md-4">
+      <select class="form-select" name="spesialis" aria-label="Filter spesialis" data-kirim-otomatis>
+        <option value="">Semua spesialis</option>
+        {% for s in pilihan %}<option value="{{ s }}" {{ 'selected' if s == spesialis }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Terapkan</button></div>
+    <div class="col-auto ms-auto align-self-center">{{ soal('4a') }} {{ soal('4e') }} {{ soal('4i') }}</div>
+  </form>
+  {% if spesialis %}
+  <div class="alert alert-light border py-2 small">
+    <strong>Dokter spesialis {{ spesialis }}:</strong> {{ hasil_4a|map(attribute='nama_dokter')|join('; ') or 'tidak ada' }}
+  </div>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Nama Dokter</th><th>Spesialis</th><th class="text-end">Jumlah Pasien</th><th class="text-end">Kunjungan</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for d in daftar %}
+        <tr>
+          <td class="angka">{{ d.id_dokter }}</td>
+          <td>{{ d.nama_dokter }}
+            {% if d.jumlah_kunjungan == 0 %}<span class="badge lencana-jingga ms-1">Belum pernah menangani</span>{% endif %}</td>
+          <td>{{ d.spesialis }}</td>
+          <td class="text-end angka">{{ d.jumlah_pasien }}</td>
+          <td class="text-end angka">{{ d.jumlah_kunjungan }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('dokter.ubah', id_dokter=d.id_dokter) }}">Ubah</a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus"
+                    data-url="{{ url_for('dokter.hapus', id_dokter=d.id_dokter) }}" data-nama="{{ d.nama_dokter }}">Hapus</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-secondary py-4">Dokter tidak ditemukan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginasi(halaman, 'dokter.index', {'cari': cari, 'spesialis': spesialis}) }}
+</div></section>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <section class="card h-100"><div class="card-body">
+      <h2 class="judul-kartu">Menangani Lebih dari 2 Pasien Berbeda {{ soal('4e') }}</h2>
+      <table class="table table-sm mb-0" data-paginasi="10">
+        <thead><tr><th>Nama Dokter</th><th class="text-end">Jumlah Pasien</th></tr></thead>
+        <tbody>
+          {% for d in banyak %}<tr><td>{{ d.nama_dokter }}</td><td class="text-end angka">{{ d.jumlah_pasien }}</td></tr>
+          {% else %}<tr><td colspan="2" class="text-secondary">Belum ada.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></section>
+  </div>
+  <div class="col-lg-6">
+    <section class="card h-100 kartu-peringatan"><div class="card-body">
+      <h2 class="judul-kartu">Belum Pernah Menangani Kunjungan {{ soal('4i') }}</h2>
+      <table class="table table-sm mb-0" data-paginasi="10">
+        <thead><tr><th>Nama Dokter</th><th>Spesialis</th></tr></thead>
+        <tbody>
+          {% for d in belum %}<tr><td>{{ d.nama_dokter }}</td><td>{{ d.spesialis }}</td></tr>
+          {% else %}<tr><td colspan="2" class="text-secondary">Tidak ada.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></section>
+  </div>
+</div>
+{% endblock %}

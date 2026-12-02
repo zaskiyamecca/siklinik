@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% from 'partials/makro.html' import isian_pasien, isian_kunjungan %}
+{% block judul %}Registrasi Kunjungan{% endblock %}
+{% block isi %}
+<h1 class="h4 mb-3">Registrasi Kunjungan</h1>
+{% if not terpilih and not baru %}
+<section class="card lebar-form-besar"><div class="card-body">
+  <h2 class="judul-kartu">Langkah 1 — Cari pasien</h2>
+  <form method="get" class="row g-2 mb-3" role="search">
+    <div class="col"><input class="form-control" name="cari" value="{{ cari }}" placeholder="Ketik ID atau nama pasien…" aria-label="Cari pasien" required autofocus></div>
+    <div class="col-auto"><button class="btn btn-utama">Cari</button></div>
+  </form>
+  {% if cari %}
+    {% if hasil %}
+    <table class="table table-hover align-middle">
+      <thead><tr><th>ID</th><th>Nama</th><th class="text-end">Usia</th><th></th></tr></thead>
+      <tbody>
+        {% for p in hasil %}
+        <tr><td class="angka">{{ p.id_pasien }}</td><td>{{ p.nama }}</td><td class="text-end angka">{{ p.usia }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-utama" href="{{ url_for('kunjungan.registrasi', pasien=p.id_pasien) }}">Pilih</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="small text-secondary">Maksimal 10 hasil. Persempit kata kunci bila pasien belum terlihat.</p>
+    {% else %}<p class="text-secondary">Tidak ada pasien yang cocok dengan “{{ cari }}”.</p>{% endif %}
+  {% endif %}
+  <hr>
+  <p class="mb-2">Pasien belum terdaftar?</p>
+  <a class="btn btn-outline-secondary" href="{{ url_for('kunjungan.registrasi', baru=1) }}">+ Daftarkan pasien baru</a>
+</div></section>
+{% else %}
+<form method="post" class="needs-validation lebar-form-besar" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between">
+      <h2 class="judul-kartu">{{ 'Data pasien baru' if baru else 'Pasien' }}</h2>
+      <a class="small" href="{{ url_for('kunjungan.registrasi') }}">Ganti pasien</a>
+    </div>
+    {% if baru %}
+      <input type="hidden" name="baru" value="1">
+      {{ isian_pasien(data, galat, maks) }}
+    {% else %}
+      <input type="hidden" name="pasien" value="{{ terpilih.id_pasien }}">
+      <div class="fw-semibold">{{ terpilih.nama }} ({{ terpilih.id_pasien }})</div>
+      <div class="small text-secondary">{{ 'Laki-laki' if terpilih.jenis_kelamin == 'L' else 'Perempuan' }} · {{ terpilih.usia }} tahun · {{ terpilih.alamat or '-' }}</div>
+    {% endif %}
+  </div></section>
+  <section class="card mb-3"><div class="card-body">
+    <h2 class="judul-kartu">Dokter dan pemeriksaan</h2>
+    {{ isian_kunjungan(data, galat, daftar_dokter, spesialis, maks) }}
+  </div></section>
+  <button class="btn btn-utama">Simpan Kunjungan</button>
+  <a class="btn btn-outline-secondary" href="{{ url_for('kunjungan.index') }}">Batal</a>
+</form>
+{% endif %}
+{% endblock %}
