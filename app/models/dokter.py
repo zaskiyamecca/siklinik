@@ -34,7 +34,11 @@ SQL_PER_SPESIALIS = """
     ORDER BY d.nama_dokter
 """
 
-# Soal 4e - dokter yang menangani lebih dari 2 pasien berbeda.
+# Soal 4e: dokter yang menangani lebih dari 2 pasien berbeda.
+# COUNT(DISTINCT id_pasien) dipakai agar satu pasien yang datang
+# berulang kali hanya dihitung satu kali.
+# HAVING dipakai karena syarat > 2 berlaku pada hasil hitungan per dokter,
+# sedangkan WHERE hanya menyaring baris sebelum dikelompokkan.
 SQL_BANYAK_PASIEN = """
     -- Soal 4e
     SELECT d.nama_dokter, COUNT(DISTINCT k.id_pasien) AS jumlah_pasien
