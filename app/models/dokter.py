@@ -49,7 +49,10 @@ SQL_BANYAK_PASIEN = """
     ORDER BY jumlah_pasien DESC, d.nama_dokter
 """
 
-# Soal 4i - dokter yang belum pernah menangani kunjungan.
+# Soal 4i: dokter yang belum pernah menangani kunjungan.
+# LEFT JOIN dipakai agar dokter tanpa kunjungan tetap muncul;
+# pada dokter seperti itu kolom id_kunjungan bernilai NULL.
+# Kondisi WHERE ... IS NULL lalu menyisakan hanya dokter tersebut.
 SQL_BELUM_MENANGANI = """
     -- Soal 4i
     SELECT d.nama_dokter, d.spesialis
