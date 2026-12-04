@@ -143,7 +143,7 @@ siklinik/
 | `Access denied` | Periksa `DB_USER` dan `DB_PASSWORD` |
 | Port 5000 terpakai | Tambahkan `APP_PORT=5050` pada `.env` |
 | Tidak bisa login | Jalankan `python scripts/buat_user.py` |
-
+| `Can't connect to MySQL server` | Buka MySQL (XAMPP atau Services Windows), pastikan statusnya Running, lalu coba lagi |
 ## Mengunggah ke GitHub/GitLab
 Buat repositori kosong, lalu:
 ```bash
